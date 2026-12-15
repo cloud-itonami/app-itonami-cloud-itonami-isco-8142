@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isco-8142
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.plasticproductsschedulingcoordination.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isco-8142")
+  (:iri-base "https://itonami.cloud/ns/plastic-products-scheduling-coordination#")
+
+  (class :plastic-products-scheduling-coordination/PlasticCrewMember
+    (:extends [:kotoba/Resource])
+    (:implements [:plastic-products-scheduling-coordination/DomainGovernedArtifact])
+    (:primary-key :plastic-products-scheduling-coordination/entityId)
+    (:required [:plastic-products-scheduling-coordination/entityId :plastic-products-scheduling-coordination/operatorName :plastic-products-scheduling-coordination/iscoCode :plastic-products-scheduling-coordination/certificationLevel :plastic-products-scheduling-coordination/shiftStart :plastic-products-scheduling-coordination/activeStatus])
+    (:invariant "Every state transition must pass through the :govern node before reaching :commit; no direct path from :advise to :commit exists.")
+    (:meaning "State-graph orchestrator implementing the itonami actor pattern (ADR-2607121000) with nodes :intake, :advise, :govern, :decide, :commit, :re"))
+
+  (class :plastic-products-scheduling-coordination/MoldingLine
+    (:extends [:kotoba/Resource])
+    (:implements [:plastic-products-scheduling-coordination/DomainGovernedArtifact])
+    (:primary-key :plastic-products-scheduling-coordination/entityId)
+    (:required [:plastic-products-scheduling-coordination/entityId :plastic-products-scheduling-coordination/lineName :plastic-products-scheduling-coordination/capacityPerHour :plastic-products-scheduling-coordination/currentThroughput :plastic-products-scheduling-coordination/lastMaintenance :plastic-products-scheduling-coordination/operationalStatus])
+    (:invariant "No decision may be committed without a corresponding GovernorDecision record bearing a valid auditHash.")
+    (:meaning "Independent governance node that gates all scheduling and logistics decisions, enforcing worker-safety, environmental-safety, and industrial"))
+
+  (class :plastic-products-scheduling-coordination/ProductionTask
+    (:extends [:kotoba/Resource])
+    (:implements [:plastic-products-scheduling-coordination/DomainGovernedArtifact])
+    (:primary-key :plastic-products-scheduling-coordination/entityId)
+    (:required [:plastic-products-scheduling-coordination/entityId :plastic-products-scheduling-coordination/taskDescription :plastic-products-scheduling-coordination/materialType :plastic-products-scheduling-coordination/estimatedDurationMinutes :plastic-products-scheduling-coordination/priorityRank :plastic-products-scheduling-coordination/completionTimestamp])
+    (:invariant "Recommendation scores must be recalculated whenever any linked SupplyOrder or ProductionTask property changes.")
+    (:meaning "Advisory node that proposes crew assignments, task scheduling, and supply coordination using process-physics solvers from kotoba.robotics."))
+
+  (class :plastic-products-scheduling-coordination/SupplyOrder
+    (:extends [:kotoba/Resource])
+    (:implements [:plastic-products-scheduling-coordination/DomainGovernedArtifact])
+    (:primary-key :plastic-products-scheduling-coordination/entityId)
+    (:required [:plastic-products-scheduling-coordination/entityId :plastic-products-scheduling-coordination/supplierName :plastic-products-scheduling-coordination/orderQuantity :plastic-products-scheduling-coordination/unitCost :plastic-products-scheduling-coordination/expectedDelivery :plastic-products-scheduling-coordination/fulfilledStatus])
+    (:invariant "All PlasticCrewMember records must carry iscoCode equal to '8142'; no operator outside this scope may be linked to a molding line.")
+    (:meaning "Defines the boundary of the ontology to ISCO-08 code 8142 (Plastic Products Machine Operators) as specified in the blueprint."))
+
+  (class :plastic-products-scheduling-coordination/GovernorDecision
+    (:extends [:kotoba/Resource])
+    (:implements [:plastic-products-scheduling-coordination/DomainGovernedArtifact])
+    (:primary-key :plastic-products-scheduling-coordination/entityId)
+    (:required [:plastic-products-scheduling-coordination/entityId :plastic-products-scheduling-coordination/decisionType :plastic-products-scheduling-coordination/governorNodeId :plastic-products-scheduling-coordination/decisionTimestamp :plastic-products-scheduling-coordination/escalationRequired :plastic-products-scheduling-coordination/auditHash])
+    (:invariant "Audit hashes are computed over the full decision payload including timestamp, decisionType, and escalationRequired; any mutation invalidates")
+    (:meaning "Ensures that every governor decision is cryptographically hashed and stored in an append-only ledger for traceability."))
+
+  (class :plastic-products-scheduling-coordination/CoordinationAdvisor
+    (:extends [:kotoba/Resource])
+    (:implements [:plastic-products-scheduling-coordination/DomainGovernedArtifact])
+    (:primary-key :plastic-products-scheduling-coordination/entityId)
+    (:required [:plastic-products-scheduling-coordination/entityId :plastic-products-scheduling-coordination/advisorVersion :plastic-products-scheduling-coordination/recommendationScore :plastic-products-scheduling-coordination/lastRunTimestamp :plastic-products-scheduling-coordination/physicsSolverActive :plastic-products-scheduling-coordination/graphState])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "The advisory node in the state graph that proposes scheduling and logistics adjustments before governor review."))
+
+  (relation :plastic-products-scheduling-coordination/assignedToLine
+    (:from :plastic-products-scheduling-coordination/PlasticCrewMember)
+    (:to :plastic-products-scheduling-coordination/MoldingLine)
+    (:foreign-key :plastic-products-scheduling-coordination/entityId))
+
+  (relation :plastic-products-scheduling-coordination/taskAssignedToLine
+    (:from :plastic-products-scheduling-coordination/ProductionTask)
+    (:to :plastic-products-scheduling-coordination/MoldingLine)
+    (:foreign-key :plastic-products-scheduling-coordination/entityId))
+
+  (relation :plastic-products-scheduling-coordination/taskRequiresSupply
+    (:from :plastic-products-scheduling-coordination/ProductionTask)
+    (:to :plastic-products-scheduling-coordination/SupplyOrder)
+    (:foreign-key :plastic-products-scheduling-coordination/entityId))
+
+  (relation :plastic-products-scheduling-coordination/governorReviewedTask
+    (:from :plastic-products-scheduling-coordination/GovernorDecision)
+    (:to :plastic-products-scheduling-coordination/ProductionTask)
+    (:foreign-key :plastic-products-scheduling-coordination/entityId))
+
+  (relation :plastic-products-scheduling-coordination/advisorProposedDecision
+    (:from :plastic-products-scheduling-coordination/CoordinationAdvisor)
+    (:to :plastic-products-scheduling-coordination/GovernorDecision)
+    (:foreign-key :plastic-products-scheduling-coordination/entityId))
+
+  (action :plastic-products-scheduling-coordination/assign-crew-to-line
+    (:target :plastic-products-scheduling-coordination/PlasticCrewMember)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Links a crew member to a specific molding line and updates their active status."))
+
+  (action :plastic-products-scheduling-coordination/schedule-production-task
+    (:target :plastic-products-scheduling-coordination/ProductionTask)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates or updates a production task with priority ranking and estimated duration for a molding line."))
+
+  (action :plastic-products-scheduling-coordination/submit-supply-order
+    (:target :plastic-products-scheduling-coordination/SupplyOrder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new raw material or component order with supplier and delivery details."))
+
+  (action :plastic-products-scheduling-coordination/record-governor-decision
+    (:target :plastic-products-scheduling-coordination/GovernorDecision)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends an immutable audit entry to the governor decision log with escalation flag and hash."))
+
+  (action :plastic-products-scheduling-coordination/trigger-advisor-run
+    (:target :plastic-products-scheduling-coordination/CoordinationAdvisor)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiates a new advisor cycle through the state graph (intake → advise → govern → decide)."))
+
+)
