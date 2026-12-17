@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { GovernorDecision } from './GovernorDecision.js';
+import type { Isco8142SchemeEntry } from './Isco8142SchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,32 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace CoordinationAdvisor {
+export namespace Isco8142Receipt {
   export type PropertyKeys =
-    | 'advisorVersion'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'graphState'
-    | 'lastRunTimestamp'
-    | 'physicsSolverActive'
-    | 'recommendationScore'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly proposedDecisions: GovernorDecision.ObjectSet;
+    readonly schemeEntry: $SingleLinkAccessor<Isco8142SchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AdvisorVersion'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly advisorVersion: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -56,12 +58,6 @@ export namespace CoordinationAdvisor {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -74,27 +70,39 @@ export namespace CoordinationAdvisor {
     /**
      *   property status: active
      *
-     *   display name: 'GraphState'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly graphState: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastRunTimestamp'
+     *   display name: 'ReceiptId'
      */
-    readonly lastRunTimestamp: $PropType['timestamp'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'PhysicsSolverActive'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly physicsSolverActive: $PropType['boolean'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RecommendationScore'
+     *   display name: 'RootCid'
      */
-    readonly recommendationScore: $PropType['double'] | undefined;
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -107,38 +115,44 @@ export namespace CoordinationAdvisor {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<CoordinationAdvisor, CoordinationAdvisor.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isco8142Receipt, Isco8142Receipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof CoordinationAdvisor.Props = keyof CoordinationAdvisor.Props,
-  > = $Osdk.Instance<CoordinationAdvisor, OPTIONS, K>;
+    K extends keyof Isco8142Receipt.Props = keyof Isco8142Receipt.Props,
+  > = $Osdk.Instance<Isco8142Receipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof CoordinationAdvisor.Props = keyof CoordinationAdvisor.Props,
+    K extends keyof Isco8142Receipt.Props = keyof Isco8142Receipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface CoordinationAdvisor extends $ObjectTypeDefinition {
+export interface Isco8142Receipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'CoordinationAdvisor';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Isco8142Receipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: CoordinationAdvisor.ObjectSet;
-    props: CoordinationAdvisor.Props;
-    linksType: CoordinationAdvisor.Links;
-    strictProps: CoordinationAdvisor.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'CoordinationAdvisor';
-    description: 'The advisory node in the state graph that proposes scheduling and logistics adjustments before governor review.';
-    displayName: 'Scheduling Coordination Advisor';
+    objectSet: Isco8142Receipt.ObjectSet;
+    props: Isco8142Receipt.Props;
+    linksType: Isco8142Receipt.Links;
+    strictProps: Isco8142Receipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Isco8142Receipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISCO-8142.';
+    displayName: 'ISCO-8142 Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,24 +160,24 @@ export interface CoordinationAdvisor extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      proposedDecisions: $ObjectMetadata.Link<GovernorDecision, true>;
+      schemeEntry: $ObjectMetadata.Link<Isco8142SchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AdvisorVersion'
+       *   display name: 'CanonicalTargetId'
        */
-      advisorVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -179,12 +193,6 @@ export interface CoordinationAdvisor extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -197,27 +205,39 @@ export interface CoordinationAdvisor extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GraphState'
+       *   display name: 'OntologyVerificationState'
        */
-      graphState: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastRunTimestamp'
+       *   display name: 'ReceiptId'
        */
-      lastRunTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PhysicsSolverActive'
+       *   display name: 'RepositoryAnchorId'
        */
-      physicsSolverActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RecommendationScore'
+       *   display name: 'RootCid'
        */
-      recommendationScore: $PropertyDef<'double', 'nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,22 +250,28 @@ export interface CoordinationAdvisor extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.CoordinationAdvisor';
+    rid: 'ri.Isco8142Receipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const CoordinationAdvisor = {
+export const Isco8142Receipt = {
   type: 'object',
-  apiName: 'CoordinationAdvisor',
+  apiName: 'Isco8142Receipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.CoordinationAdvisor',
+    rid: 'ri.Isco8142Receipt',
   },
-} satisfies CoordinationAdvisor & { internalDoNotUseMetadata: { rid: string } } as CoordinationAdvisor;
+} satisfies Isco8142Receipt & { internalDoNotUseMetadata: { rid: string } } as Isco8142Receipt;
